@@ -46,3 +46,59 @@ class Library:
 
     def orders_to_remind(self):
         return [order for order in self.orders if order.needs_reminder()]
+
+
+class MainWindow:
+    def __init__(self, root):
+        self.root = root
+        self.library = Library()
+        root.title("Учёт заказов книг")
+
+        tk.Label(root, text="Доступные книги (двойной щелчок для заказа)").pack(pady=5)
+        self.books_list = tk.Listbox(root, width=70, height=8)
+        self.books_list.pack(padx=10)
+        self.books_list.bind("<Double-Button-1>", self.open_order)
+
+        tk.Label(root, text="Выданные книги").pack(pady=5)
+        self.orders_list = tk.Listbox(root, width=70, height=8)
+        self.orders_list.pack(padx=10)
+
+        tk.Button(root, text="ПРОВЕРКА", command=self.check).pack(pady=5)
+        tk.Button(root, text="Показать все", command=self.show_data).pack(pady=5)
+
+        self.show_data()
+
+    def show_books(self):
+        self.books_list.delete(0, tk.END)
+        for book in self.library.books:
+            self.books_list.insert(tk.END, book.info())
+
+    def show_orders(self, orders):
+        self.orders_list.delete(0, tk.END)
+        for order in orders:
+            self.orders_list.insert(tk.END, order.info())
+
+    def show_data(self):
+        self.show_books()
+        self.show_orders(self.library.orders)
+
+    def check(self):
+        orders = self.library.orders_to_remind()
+        self.show_orders(orders)
+        if not orders:
+            messagebox.showinfo("Проверка", "Книг для напоминания нет")
+
+    def open_order(self, event):
+        selected = self.books_list.curselection()
+        if not selected:
+            return
+        book = self.library.books[selected[0]]
+        if book.count == 0:
+            messagebox.showwarning("Нет в наличии", "Все экземпляры выданы")
+            return
+        OrderWindow(self, book)
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    MainWindow(root)
+    root.mainloop()
