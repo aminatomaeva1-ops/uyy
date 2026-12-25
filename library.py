@@ -98,6 +98,46 @@ class MainWindow:
             return
         OrderWindow(self, book)
 
+
+class OrderWindow:
+    def __init__(self, main, book):
+        self.main = main
+        self.book = book
+
+        self.window = tk.Toplevel(main.root)
+        self.window.title("Заказ книги")
+        self.window.grab_set()
+
+        tk.Label(self.window, text=f"{book.title}, {book.author}").pack(padx=20, pady=10)
+
+        tk.Label(self.window, text="Имя читателя").pack()
+        self.name_entry = tk.Entry(self.window, width=30)
+        self.name_entry.pack(pady=5)
+
+        tk.Label(self.window, text="Дата возврата (дд.мм.гггг)").pack()
+        self.date_entry = tk.Entry(self.window, width=30)
+        self.date_entry.pack(pady=5)
+
+        tk.Button(self.window, text="Подтвердить", command=self.confirm).pack(pady=10)
+
+    def confirm(self):
+        reader = self.name_entry.get().strip()
+        if not reader:
+            messagebox.showerror("Ошибка", "Введите имя читателя", parent=self.window)
+            return
+        try:
+            return_date = datetime.strptime(self.date_entry.get().strip(), "%d.%m.%Y").date()
+        except ValueError:
+            messagebox.showerror("Ошибка", "Введите дату в формате дд.мм.гггг", parent=self.window)
+            return
+        if return_date < date.today():
+            messagebox.showerror("Ошибка", "Дата возврата уже прошла", parent=self.window)
+            return
+        self.main.library.give_book(self.book, reader, return_date)
+        self.main.show_data()
+        self.window.destroy()
+
+
 if __name__ == "__main__":
     root = tk.Tk()
     MainWindow(root)
